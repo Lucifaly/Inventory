@@ -1,0 +1,3092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Shop Management System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --secondary-color: #858796;
+            --success-color: #1cc88a;
+            --info-color: #36b9cc;
+            --warning-color: #f6c23e;
+            --danger-color: #e74a3b;
+            --light-color: #f8f9fc;
+            --dark-color: #5a5c69;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fc;
+            padding-top: 20px;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+        }
+        
+        .dashboard-card {
+            border-radius: 10px;
+            transition: transform 0.3s;
+            height: 100%;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+        }
+        
+        .card-icon {
+            font-size: 2.5rem;
+            opacity: 0.7;
+        }
+        
+        .product-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        
+        .sidebar {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px;
+            padding: 0;
+            height: 100%;
+        }
+        
+        .sidebar-item {
+            padding: 15px 20px;
+            display: block;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            border-left: 4px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-item:hover, .sidebar-item.active {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: white;
+        }
+        
+        .sidebar-item i {
+            margin-right: 10px;
+            width: 20px;
+        }
+        
+        .table-responsive {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+        
+        .badge-outline {
+            background-color: transparent;
+            border: 1px solid;
+        }
+        
+        .btn-action {
+            width: 35px;
+            height: 35px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 3px;
+        }
+        
+        .page-title {
+            color: var(--dark-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .form-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        .stats-card {
+            border-left: 4px solid;
+        }
+        
+        .stats-card.sales {
+            border-left-color: var(--success-color);
+        }
+        
+        .stats-card.products {
+            border-left-color: var(--info-color);
+        }
+        
+        .stats-card.customers {
+            border-left-color: var(--warning-color);
+        }
+        
+        .stats-card.revenue {
+            border-left-color: var(--danger-color);
+        }
+        
+        #productChart, #salesChart {
+            height: 300px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                margin-bottom: 20px;
+            }
+        }
+        
+        .customer-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .payment-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+        
+        .payment-cash {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .payment-card {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .payment-paypal {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .low-stock {
+            background-color: #fff3cd !important;
+        }
+        
+        .out-of-stock {
+            background-color: #f8d7da !important;
+        }
+        
+        .sale-receipt {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Container -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar Navigation -->
+            <div class="col-lg-3 col-md-4 mb-4">
+                <div class="sidebar p-3">
+                    <h3 class="text-center mb-4"><i class="bi bi-shop"></i> MiniShop</h3>
+                    <div class="nav flex-column">
+                        <a href="#" class="sidebar-item active" data-page="dashboard">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                        <a href="#" class="sidebar-item" data-page="products">
+                            <i class="bi bi-box-seam"></i> Products
+                        </a>
+                        <a href="#" class="sidebar-item" data-page="inventory">
+                            <i class="bi bi-clipboard-data"></i> Inventory
+                        </a>
+                        <a href="#" class="sidebar-item" data-page="sales">
+                            <i class="bi bi-cart-check"></i> Sales
+                        </a>
+                        <a href="#" class="sidebar-item" data-page="customers">
+                            <i class="bi bi-people"></i> Customers
+                        </a>
+                        <a href="#" class="sidebar-item" data-page="reports">
+                            <i class="bi bi-bar-chart"></i> Reports
+                        </a>
+                        <a href="#" class="sidebar-item" data-page="settings">
+                            <i class="bi bi-gear"></i> Settings
+                        </a>
+                    </div>
+                    
+                    <div class="mt-5 pt-4 border-top">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <i class="bi bi-person-circle fs-3"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-0" id="admin-name">Shop Manager</h6>
+                                <small class="text-white-50" id="admin-role">Admin</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Content Area -->
+            <div class="col-lg-9 col-md-8">
+                <!-- Dashboard Page (Default) -->
+                <div id="dashboard-page" class="page-content">
+                    <h2 class="page-title">Dashboard</h2>
+                    
+                    <!-- Stats Cards -->
+                    <div class="row mb-4">
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card stats-card sales h-100">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs fw-bold text-success text-uppercase mb-1">Today's Sales</div>
+                                            <div class="h5 mb-0 fw-bold" id="today-sales">$0</div>
+                                            <div class="mt-2 mb-0 text-muted text-xs">
+                                                <span class="text-success me-2"><i class="bi bi-arrow-up"></i> <span id="sales-change">0%</span></span>
+                                                <span>Since yesterday</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="bi bi-currency-dollar card-icon text-success"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card stats-card products h-100">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs fw-bold text-info text-uppercase mb-1">Total Products</div>
+                                            <div class="h5 mb-0 fw-bold" id="total-products">0</div>
+                                            <div class="mt-2 mb-0 text-muted text-xs">
+                                                <span class="text-info me-2"><i class="bi bi-tag"></i></span>
+                                                <span>In stock</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="bi bi-box card-icon text-info"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card stats-card customers h-100">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs fw-bold text-warning text-uppercase mb-1">Customers</div>
+                                            <div class="h5 mb-0 fw-bold" id="total-customers">0</div>
+                                            <div class="mt-2 mb-0 text-muted text-xs">
+                                                <span class="text-warning me-2"><i class="bi bi-person-plus"></i> <span id="new-customers">0</span></span>
+                                                <span>New today</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="bi bi-people card-icon text-warning"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card stats-card revenue h-100">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs fw-bold text-danger text-uppercase mb-1">Revenue</div>
+                                            <div class="h5 mb-0 fw-bold" id="total-revenue">$0</div>
+                                            <div class="mt-2 mb-0 text-muted text-xs">
+                                                <span class="text-danger me-2"><i class="bi bi-graph-up"></i> <span id="revenue-change">0%</span></span>
+                                                <span>This month</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="bi bi-bar-chart card-icon text-danger"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts and Recent Activity -->
+                    <div class="row">
+                        <div class="col-lg-8 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header bg-white">
+                                    <h6 class="m-0 fw-bold">Sales Overview</h6>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="salesChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-4 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header bg-white">
+                                    <h6 class="m-0 fw-bold">Top Products</h6>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="productChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Sales -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card shadow">
+                                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                    <h6 class="m-0 fw-bold">Recent Sales</h6>
+                                    <a href="#" class="btn btn-sm btn-outline-primary" data-page="sales">View All</a>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover" id="recentSalesTable">
+                                            <thead>
+                                                <tr>
+                                                    <th>Order ID</th>
+                                                    <th>Customer</th>
+                                                    <th>Product</th>
+                                                    <th>Amount</th>
+                                                    <th>Status</th>
+                                                    <th>Date</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <!-- Recent sales will be populated by JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Products Page -->
+                <div id="products-page" class="page-content d-none">
+                    <h2 class="page-title">Product Management</h2>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <div class="form-section">
+                                <h5 class="mb-4">Add New Product</h5>
+                                <form id="productForm">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="productName" class="form-label">Product Name</label>
+                                            <input type="text" class="form-control" id="productName" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="productCategory" class="form-label">Category</label>
+                                            <select class="form-select" id="productCategory" required>
+                                                <option value="">Select Category</option>
+                                                <option value="Electronics">Electronics</option>
+                                                <option value="Clothing">Clothing</option>
+                                                <option value="Food">Food</option>
+                                                <option value="Books">Books</option>
+                                                <option value="Home & Garden">Home & Garden</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="productPrice" class="form-label">Price ($)</label>
+                                            <input type="number" step="0.01" class="form-control" id="productPrice" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="productStock" class="form-label">Stock Quantity</label>
+                                            <input type="number" class="form-control" id="productStock" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="productDescription" class="form-label">Description</label>
+                                        <textarea class="form-control" id="productDescription" rows="3"></textarea>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="productImage" class="form-label">Image URL</label>
+                                        <input type="text" class="form-control" id="productImage" placeholder="https://example.com/image.jpg">
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary">Add Product</button>
+                                    <button type="button" class="btn btn-outline-secondary" id="clearForm">Clear Form</button>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card shadow h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Product Categories</h5>
+                                    <div class="mt-3" id="categoryStats">
+                                        <!-- Categories will be populated by JavaScript -->
+                                    </div>
+                                    
+                                    <div class="mt-5">
+                                        <h6>Low Stock Alert</h6>
+                                        <div class="alert alert-warning mt-3" id="lowStockAlert">
+                                            <i class="bi bi-exclamation-triangle me-2"></i>
+                                            <strong>0 products</strong> are running low on stock.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Products Table -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card shadow">
+                                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                    <h6 class="m-0 fw-bold">All Products</h6>
+                                    <div class="input-group w-auto">
+                                        <input type="text" class="form-control form-control-sm" placeholder="Search products..." id="productSearch">
+                                        <button class="btn btn-sm btn-outline-secondary" type="button" id="searchButton">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover" id="productsTable">
+                                            <thead>
+                                                <tr>
+                                                    <th>ID</th>
+                                                    <th>Image</th>
+                                                    <th>Name</th>
+                                                    <th>Category</th>
+                                                    <th>Price</th>
+                                                    <th>Stock</th>
+                                                    <th>Status</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <!-- Products will be populated by JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Inventory Page -->
+                <div id="inventory-page" class="page-content d-none">
+                    <h2 class="page-title">Inventory Management</h2>
+                    
+                    <!-- Inventory Summary -->
+                    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-primary text-white dashboard-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="mb-0">Total Items</h6>
+                                            <h2 class="mt-2 mb-0" id="total-items">0</h2>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="bi bi-box-seam fs-1"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-success text-white dashboard-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="mb-0">In Stock</h6>
+                                            <h2 class="mt-2 mb-0" id="in-stock">0</h2>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="bi bi-check-circle fs-1"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-warning text-white dashboard-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="mb-0">Low Stock</h6>
+                                            <h2 class="mt-2 mb-0" id="low-stock">0</h2>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="bi bi-exclamation-triangle fs-1"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-danger text-white dashboard-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="mb-0">Out of Stock</h6>
+                                            <h2 class="mt-2 mb-0" id="out-of-stock">0</h2>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="bi bi-x-circle fs-1"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Inventory Table -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card shadow">
+                                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                    <h6 class="m-0 fw-bold">Inventory List</h6>
+                                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addStockModal">
+                                        <i class="bi bi-plus-circle me-1"></i> Add Stock
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover" id="inventoryTable">
+                                            <thead>
+                                                <tr>
+                                                    <th>Product ID</th>
+                                                    <th>Product Name</th>
+                                                    <th>Category</th>
+                                                    <th>Current Stock</th>
+                                                    <th>Min. Stock Level</th>
+                                                    <th>Status</th>
+                                                    <th>Last Updated</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <!-- Inventory items will be populated by JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sales Page -->
+                <div id="sales-page" class="page-content d-none">
+                    <h2 class="page-title">Sales Management</h2>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <div class="form-section">
+                                <h5 class="mb-4">Process New Sale</h5>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="customerSelect" class="form-label">Customer</label>
+                                        <select class="form-select" id="customerSelect">
+                                            <option value="">Walk-in Customer</option>
+                                            <!-- Customers will be populated by JavaScript -->
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="saleDate" class="form-label">Sale Date</label>
+                                        <input type="date" class="form-control" id="saleDate">
+                                    </div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-8">
+                                        <label for="productSelect" class="form-label">Select Product</label>
+                                        <select class="form-select" id="productSelect">
+                                            <option value="">Choose a product...</option>
+                                            <!-- Products will be populated by JavaScript -->
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="quantity" class="form-label">Quantity</label>
+                                        <input type="number" class="form-control" id="quantity" value="1" min="1">
+                                    </div>
+                                </div>
+                                
+                                <div class="d-grid mb-3">
+                                    <button class="btn btn-outline-primary" id="addToCart">
+                                        <i class="bi bi-cart-plus me-2"></i> Add to Cart
+                                    </button>
+                                </div>
+                                
+                                <!-- Cart Items -->
+                                <h6 class="mt-4 mb-3">Cart Items</h6>
+                                <div class="table-responsive mb-4">
+                                    <table class="table table-sm" id="cartTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Product</th>
+                                                <th>Price</th>
+                                                <th>Quantity</th>
+                                                <th>Total</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Cart items will be populated by JavaScript -->
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td colspan="3" class="text-end fw-bold">Total:</td>
+                                                <td class="fw-bold" id="cartTotal">$0.00</td>
+                                                <td></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="paymentMethod" class="form-label">Payment Method</label>
+                                        <select class="form-select" id="paymentMethod">
+                                            <option value="Cash">Cash</option>
+                                            <option value="Credit Card">Credit Card</option>
+                                            <option value="Debit Card">Debit Card</option>
+                                            <option value="PayPal">PayPal</option>
+                                            <option value="Bank Transfer">Bank Transfer</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="saleStatus" class="form-label">Status</label>
+                                        <select class="form-select" id="saleStatus">
+                                            <option value="Completed">Completed</option>
+                                            <option value="Pending">Pending</option>
+                                            <option value="Cancelled">Cancelled</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex justify-content-end">
+                                    <button class="btn btn-danger me-2" id="clearCart">
+                                        <i class="bi bi-trash me-1"></i> Clear Cart
+                                    </button>
+                                    <button class="btn btn-success" id="processSale">
+                                        <i class="bi bi-currency-dollar me-1"></i> Process Sale
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card shadow h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Today's Sales Summary</h5>
+                                    <div class="mt-4">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Total Sales:</span>
+                                            <span class="fw-bold" id="today-total-sales">$0</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Transactions:</span>
+                                            <span class="fw-bold" id="today-transactions">0</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Avg. Sale Value:</span>
+                                            <span class="fw-bold" id="today-avg-sale">$0</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Items Sold:</span>
+                                            <span class="fw-bold" id="today-items-sold">0</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-5">
+                                        <h6>Top Selling Products</h6>
+                                        <ul class="list-group list-group-flush mt-3" id="topProductsList">
+                                            <!-- Top products will be populated by JavaScript -->
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sales History Table -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card shadow">
+                                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                    <h6 class="m-0 fw-bold">Sales History</h6>
+                                    <div class="input-group w-auto">
+                                        <input type="date" class="form-control form-control-sm" id="salesDateFilter">
+                                        <button class="btn btn-sm btn-outline-secondary" type="button" id="filterSalesButton">
+                                            <i class="bi bi-filter"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover" id="salesTable">
+                                            <thead>
+                                                <tr>
+                                                    <th>Sale ID</th>
+                                                    <th>Date</th>
+                                                    <th>Customer</th>
+                                                    <th>Items</th>
+                                                    <th>Total Amount</th>
+                                                    <th>Payment Method</th>
+                                                    <th>Status</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <!-- Sales history will be populated by JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Customers Page -->
+                <div id="customers-page" class="page-content d-none">
+                    <h2 class="page-title">Customer Management</h2>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <div class="form-section">
+                                <h5 class="mb-4">Add New Customer</h5>
+                                <form id="customerForm">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="customerName" class="form-label">Full Name</label>
+                                            <input type="text" class="form-control" id="customerName" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="customerEmail" class="form-label">Email Address</label>
+                                            <input type="email" class="form-control" id="customerEmail" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="customerPhone" class="form-label">Phone Number</label>
+                                            <input type="tel" class="form-control" id="customerPhone">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="customerAddress" class="form-label">Address</label>
+                                            <input type="text" class="form-control" id="customerAddress">
+                                        </div>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary">Add Customer</button>
+                                    <button type="button" class="btn btn-outline-secondary" id="clearCustomerForm">Clear Form</button>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card shadow h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Customer Stats</h5>
+                                    <div class="mt-4">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Total Customers:</span>
+                                            <span class="fw-bold" id="customer-count">0</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>New This Month:</span>
+                                            <span class="fw-bold" id="new-this-month">0</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Active Customers:</span>
+                                            <span class="fw-bold" id="active-customers">0</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-5">
+                                        <h6>Top Customers</h6>
+                                        <ul class="list-group list-group-flush mt-3" id="topCustomersList">
+                                            <!-- Top customers will be populated by JavaScript -->
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Customers Table -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card shadow">
+                                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                    <h6 class="m-0 fw-bold">All Customers</h6>
+                                    <div class="input-group w-auto">
+                                        <input type="text" class="form-control form-control-sm" placeholder="Search customers..." id="customerSearch">
+                                        <button class="btn btn-sm btn-outline-secondary" type="button" id="searchCustomerButton">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover" id="customersTable">
+                                            <thead>
+                                                <tr>
+                                                    <th>ID</th>
+                                                    <th>Name</th>
+                                                    <th>Email</th>
+                                                    <th>Phone</th>
+                                                    <th>Total Spent</th>
+                                                    <th>Last Purchase</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <!-- Customers will be populated by JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Reports Page -->
+                <div id="reports-page" class="page-content d-none">
+                    <h2 class="page-title">Sales Reports</h2>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-4 mb-3">
+                            <div class="card shadow">
+                                <div class="card-body">
+                                    <h5 class="card-title">Generate Report</h5>
+                                    <div class="mt-3">
+                                        <label for="reportType" class="form-label">Report Type</label>
+                                        <select class="form-select mb-3" id="reportType">
+                                            <option value="sales">Sales Report</option>
+                                            <option value="inventory">Inventory Report</option>
+                                            <option value="customer">Customer Report</option>
+                                            <option value="product">Product Performance</option>
+                                        </select>
+                                        
+                                        <label for="reportPeriod" class="form-label">Period</label>
+                                        <select class="form-select mb-3" id="reportPeriod">
+                                            <option value="today">Today</option>
+                                            <option value="week">This Week</option>
+                                            <option value="month">This Month</option>
+                                            <option value="quarter">This Quarter</option>
+                                            <option value="year">This Year</option>
+                                            <option value="custom">Custom Range</option>
+                                        </select>
+                                        
+                                        <div class="row mb-3 d-none" id="customDateRange">
+                                            <div class="col-md-6">
+                                                <label for="startDate" class="form-label">Start Date</label>
+                                                <input type="date" class="form-control" id="startDate">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="endDate" class="form-label">End Date</label>
+                                                <input type="date" class="form-control" id="endDate">
+                                            </div>
+                                        </div>
+                                        
+                                        <button class="btn btn-primary w-100" id="generateReport">
+                                            <i class="bi bi-file-earmark-text me-2"></i> Generate Report
+                                        </button>
+                                        <button class="btn btn-outline-success w-100 mt-2" id="exportReport">
+                                            <i class="bi bi-download me-2"></i> Export as CSV
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-8 mb-3">
+                            <div class="card shadow h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Report Preview</h5>
+                                    <div class="mt-3" id="reportPreview">
+                                        <div class="alert alert-info">
+                                            <i class="bi bi-info-circle me-2"></i>
+                                            Select report type and period, then click "Generate Report" to see data here.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sales Charts -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card shadow">
+                                <div class="card-body">
+                                    <h5 class="card-title">Monthly Sales Trend</h5>
+                                    <canvas id="monthlySalesChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Settings Page -->
+                <div id="settings-page" class="page-content d-none">
+                    <h2 class="page-title">Shop Settings</h2>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card shadow">
+                                <div class="card-body">
+                                    <h5 class="card-title">Shop Information</h5>
+                                    <form id="shopSettingsForm">
+                                        <div class="mb-3">
+                                            <label for="shopName" class="form-label">Shop Name</label>
+                                            <input type="text" class="form-control" id="shopName" value="MiniShop">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="shopAddress" class="form-label">Address</label>
+                                            <textarea class="form-control" id="shopAddress" rows="2">123 Main Street, City, Country</textarea>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="shopPhone" class="form-label">Phone</label>
+                                            <input type="tel" class="form-control" id="shopPhone" value="+1 (555) 123-4567">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="shopEmail" class="form-label">Email</label>
+                                            <input type="email" class="form-control" id="shopEmail" value="info@minishop.com">
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="card shadow">
+                                <div class="card-body">
+                                    <h5 class="card-title">Tax & Currency Settings</h5>
+                                    <form id="taxSettingsForm">
+                                        <div class="mb-3">
+                                            <label for="taxRate" class="form-label">Tax Rate (%)</label>
+                                            <input type="number" step="0.01" class="form-control" id="taxRate" value="8.5">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="currency" class="form-label">Currency</label>
+                                            <select class="form-select" id="currency">
+                                                <option value="USD">USD ($)</option>
+                                                <option value="EUR">EUR (€)</option>
+                                                <option value="GBP">GBP (£)</option>
+                                                <option value="JPY">JPY (¥)</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="timezone" class="form-label">Timezone</label>
+                                            <select class="form-select" id="timezone">
+                                                <option value="UTC-5">UTC-5 (Eastern Time)</option>
+                                                <option value="UTC-8">UTC-8 (Pacific Time)</option>
+                                                <option value="UTC+0">UTC+0 (GMT)</option>
+                                                <option value="UTC+1">UTC+1 (Central European Time)</option>
+                                            </select>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card shadow">
+                                <div class="card-body">
+                                    <h5 class="card-title">User Management</h5>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Username</th>
+                                                    <th>Role</th>
+                                                    <th>Email</th>
+                                                    <th>Last Login</th>
+                                                    <th>Status</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>admin</td>
+                                                    <td><span class="badge bg-primary">Administrator</span></td>
+                                                    <td>admin@minishop.com</td>
+                                                    <td>Today, 10:30 AM</td>
+                                                    <td><span class="badge bg-success">Active</span></td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-outline-primary btn-action">
+                                                            <i class="bi bi-pencil"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>manager</td>
+                                                    <td><span class="badge bg-info">Manager</span></td>
+                                                    <td>manager@minishop.com</td>
+                                                    <td>Yesterday, 3:15 PM</td>
+                                                    <td><span class="badge bg-success">Active</span></td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-outline-primary btn-action">
+                                                            <i class="bi bi-pencil"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>cashier</td>
+                                                    <td><span class="badge bg-secondary">Cashier</span></td>
+                                                    <td>cashier@minishop.com</td>
+                                                    <td>2 days ago</td>
+                                                    <td><span class="badge bg-success">Active</span></td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-outline-primary btn-action">
+                                                            <i class="bi bi-pencil"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <button class="btn btn-outline-primary mt-3">
+                                        <i class="bi bi-plus-circle me-2"></i> Add New User
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Stock Modal -->
+    <div class="modal fade" id="addStockModal" tabindex="-1" aria-labelledby="addStockModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addStockModalLabel">Add Stock to Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addStockForm">
+                        <div class="mb-3">
+                            <label for="stockProduct" class="form-label">Product</label>
+                            <select class="form-select" id="stockProduct" required>
+                                <option value="">Select Product</option>
+                                <!-- Products will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="stockQuantity" class="form-label">Quantity to Add</label>
+                            <input type="number" class="form-control" id="stockQuantity" min="1" value="10" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="stockReason" class="form-label">Reason</label>
+                            <select class="form-select" id="stockReason" required>
+                                <option value="restock">Restock</option>
+                                <option value="new_shipment">New Shipment</option>
+                                <option value="return">Returned Item</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveStockBtn">Add Stock</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Sale Details Modal -->
+    <div class="modal fade" id="saleDetailsModal" tabindex="-1" aria-labelledby="saleDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="saleDetailsModalLabel">Sale Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="sale-receipt" id="saleDetailsContent">
+                        <!-- Sale details will be populated by JavaScript -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="printReceiptBtn">
+                        <i class="bi bi-printer me-2"></i> Print Receipt
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- JavaScript Code -->
+    <script>
+        // Enhanced sample data for the shop
+        let shopData = {
+            products: [
+                { id: 1, name: "Wireless Headphones", category: "Electronics", price: 79.99, stock: 15, description: "High-quality wireless headphones with noise cancellation", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=150" },
+                { id: 2, name: "Smart Watch", category: "Electronics", price: 199.99, stock: 8, description: "Latest model smartwatch with health tracking", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=150" },
+                { id: 3, name: "USB-C Cable", category: "Electronics", price: 12.99, stock: 42, description: "Fast charging USB-C cable, 6ft length", image: "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=150" },
+                { id: 4, name: "T-Shirt", category: "Clothing", price: 19.99, stock: 25, description: "100% cotton t-shirt in various colors", image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=150" },
+                { id: 5, name: "Coffee Beans", category: "Food", price: 14.99, stock: 30, description: "Premium Arabica coffee beans, 1lb bag", image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=150" },
+                { id: 6, name: "JavaScript Book", category: "Books", price: 29.99, stock: 12, description: "Comprehensive guide to JavaScript programming", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=150" },
+                { id: 7, name: "Desk Lamp", category: "Home & Garden", price: 34.99, stock: 5, description: "Adjustable LED desk lamp with touch controls", image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=150" },
+                { id: 8, name: "Bluetooth Speaker", category: "Electronics", price: 49.99, stock: 18, description: "Portable Bluetooth speaker with 10hr battery", image: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=150" }
+            ],
+            sales: [
+                { id: 1001, date: new Date().toISOString().split('T')[0], customer: "John Smith", customerId: 1, items: [{id: 1, name: "Wireless Headphones", price: 79.99, quantity: 1}, {id: 3, name: "USB-C Cable", price: 12.99, quantity: 1}], total: 92.98, payment: "Credit Card", status: "Completed" },
+                { id: 1002, date: new Date().toISOString().split('T')[0], customer: "Emma Johnson", customerId: 2, items: [{id: 2, name: "Smart Watch", price: 199.99, quantity: 1}], total: 199.99, payment: "PayPal", status: "Completed" },
+                { id: 1003, date: new Date().toISOString().split('T')[0], customer: "Michael Brown", customerId: 3, items: [{id: 4, name: "T-Shirt", price: 19.99, quantity: 1}, {id: 5, name: "Coffee Beans", price: 14.99, quantity: 1}], total: 34.98, payment: "Cash", status: "Completed" },
+                { id: 1004, date: "2023-11-14", customer: "Walk-in", customerId: null, items: [{id: 6, name: "JavaScript Book", price: 29.99, quantity: 1}, {id: 7, name: "Desk Lamp", price: 34.99, quantity: 1}], total: 64.98, payment: "Credit Card", status: "Completed" },
+                { id: 1005, date: "2023-11-13", customer: "Sarah Wilson", customerId: 4, items: [{id: 8, name: "Bluetooth Speaker", price: 49.99, quantity: 1}], total: 49.99, payment: "Credit Card", status: "Completed" }
+            ],
+            customers: [
+                { id: 1, name: "John Smith", email: "john@example.com", phone: "+1 (555) 123-4567", address: "123 Main St, City", totalSpent: 492.98, lastPurchase: new Date().toISOString().split('T')[0], joinDate: "2023-10-15" },
+                { id: 2, name: "Emma Johnson", email: "emma@example.com", phone: "+1 (555) 234-5678", address: "456 Oak Ave, Town", totalSpent: 599.97, lastPurchase: new Date().toISOString().split('T')[0], joinDate: "2023-09-22" },
+                { id: 3, name: "Michael Brown", email: "michael@example.com", phone: "+1 (555) 345-6789", address: "789 Pine Rd, Village", totalSpent: 134.95, lastPurchase: new Date().toISOString().split('T')[0], joinDate: "2023-11-01" },
+                { id: 4, name: "Sarah Wilson", email: "sarah@example.com", phone: "+1 (555) 456-7890", address: "321 Elm St, City", totalSpent: 149.97, lastPurchase: "2023-11-13", joinDate: "2023-10-30" },
+                { id: 5, name: "David Miller", email: "david@example.com", phone: "+1 (555) 567-8901", address: "654 Maple Dr, Town", totalSpent: 89.97, lastPurchase: "2023-11-10", joinDate: "2023-11-05" }
+            ],
+            settings: {
+                shopName: "MiniShop",
+                shopAddress: "123 Main Street, City, Country",
+                shopPhone: "+1 (555) 123-4567",
+                shopEmail: "info@minishop.com",
+                taxRate: 8.5,
+                currency: "USD",
+                timezone: "UTC-5"
+            }
+        };
+
+        // Cart for sales
+        let cart = [];
+        
+        // Charts instances
+        let salesChart, productChart, monthlySalesChart;
+        
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date in date fields
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('saleDate').value = today;
+            document.getElementById('salesDateFilter').value = today;
+            
+            // Initialize data
+            initializeData();
+            loadProducts();
+            loadSales();
+            loadCustomers();
+            updateStats();
+            setupEventListeners();
+            
+            // Set active page
+            showPage('dashboard');
+        });
+        
+        // Initialize data and charts
+        function initializeData() {
+            // Initialize charts
+            initializeCharts();
+            
+            // Update category stats
+            updateCategoryStats();
+            
+            // Update inventory stats
+            updateInventoryStats();
+            
+            // Update today's sales summary
+            updateTodaysSalesSummary();
+            
+            // Update customer stats
+            updateCustomerStats();
+        }
+        
+        // Initialize charts
+        function initializeCharts() {
+            // Sales Chart
+            const salesCtx = document.getElementById('salesChart').getContext('2d');
+            salesChart = new Chart(salesCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Sales ($)',
+                        data: [650, 590, 800, 810, 560, 1245, 980],
+                        borderColor: '#4e73df',
+                        backgroundColor: 'rgba(78, 115, 223, 0.05)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                drawBorder: false
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value;
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Products Chart
+            const productCtx = document.getElementById('productChart').getContext('2d');
+            productChart = new Chart(productCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Electronics', 'Clothing', 'Food', 'Books', 'Home & Garden'],
+                    datasets: [{
+                        data: [4, 1, 1, 1, 1],
+                        backgroundColor: [
+                            '#4e73df',
+                            '#1cc88a',
+                            '#f6c23e',
+                            '#36b9cc',
+                            '#858796'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // Monthly Sales Chart
+            const monthlyCtx = document.getElementById('monthlySalesChart').getContext('2d');
+            monthlySalesChart = new Chart(monthlyCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Monthly Sales ($)',
+                        data: [1500, 2200, 1800, 2500, 2100, 3000, 2800, 3200, 2900, 3500, 4200, 3800],
+                        backgroundColor: '#4e73df',
+                        borderColor: '#4e73df',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Load products into table
+        function loadProducts() {
+            const tbody = document.querySelector('#productsTable tbody');
+            tbody.innerHTML = '';
+            
+            let lowStockCount = 0;
+            
+            shopData.products.forEach(product => {
+                let statusClass, statusText;
+                if (product.stock > 10) {
+                    statusClass = 'bg-success';
+                    statusText = 'In Stock';
+                } else if (product.stock > 0) {
+                    statusClass = 'bg-warning';
+                    statusText = 'Low Stock';
+                    lowStockCount++;
+                } else {
+                    statusClass = 'bg-danger';
+                    statusText = 'Out of Stock';
+                }
+                
+                const row = document.createElement('tr');
+                if (product.stock <= 10 && product.stock > 0) row.classList.add('low-stock');
+                if (product.stock === 0) row.classList.add('out-of-stock');
+                
+                row.innerHTML = `
+                    <td>${product.id}</td>
+                    <td><img src="${product.image}" alt="${product.name}" class="product-image"></td>
+                    <td>${product.name}</td>
+                    <td><span class="badge bg-primary">${product.category}</span></td>
+                    <td>$${product.price.toFixed(2)}</td>
+                    <td>${product.stock}</td>
+                    <td><span class="badge ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary btn-action" onclick="editProduct(${product.id})">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger btn-action" onclick="deleteProduct(${product.id})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Update product count
+            document.getElementById('total-products').textContent = shopData.products.length;
+            
+            // Update low stock alert
+            document.querySelector('#lowStockAlert strong').textContent = `${lowStockCount} products`;
+            
+            // Populate product select for sales
+            const productSelect = document.getElementById('productSelect');
+            productSelect.innerHTML = '<option value="">Choose a product...</option>';
+            
+            shopData.products.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product.id;
+                option.textContent = `${product.name} - $${product.price.toFixed(2)} (Stock: ${product.stock})`;
+                productSelect.appendChild(option);
+            });
+            
+            // Populate product select for stock modal
+            const stockProductSelect = document.getElementById('stockProduct');
+            stockProductSelect.innerHTML = '<option value="">Select Product</option>';
+            
+            shopData.products.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product.id;
+                option.textContent = `${product.name} (Current: ${product.stock})`;
+                stockProductSelect.appendChild(option);
+            });
+            
+            // Update category stats
+            updateCategoryStats();
+        }
+        
+        // Load sales into table
+        function loadSales() {
+            // Recent sales table
+            const tbody = document.querySelector('#recentSalesTable tbody');
+            tbody.innerHTML = '';
+            
+            // Get today's sales
+            const today = new Date().toISOString().split('T')[0];
+            const todaysSales = shopData.sales.filter(sale => sale.date === today).slice(0, 5);
+            
+            todaysSales.forEach(sale => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${sale.id}</td>
+                    <td>${sale.customer}</td>
+                    <td>${sale.items.map(item => item.name).join(', ')}</td>
+                    <td>$${sale.total.toFixed(2)}</td>
+                    <td><span class="badge bg-success">${sale.status}</span></td>
+                    <td>${sale.date}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Sales history table
+            const salesTbody = document.querySelector('#salesTable tbody');
+            salesTbody.innerHTML = '';
+            
+            shopData.sales.forEach(sale => {
+                const statusClass = sale.status === 'Completed' ? 'bg-success' : 
+                                  sale.status === 'Pending' ? 'bg-warning' : 'bg-secondary';
+                
+                const paymentClass = sale.payment === 'Cash' ? 'payment-cash' :
+                                   sale.payment === 'Credit Card' || sale.payment === 'Debit Card' ? 'payment-card' :
+                                   'payment-paypal';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${sale.id}</td>
+                    <td>${sale.date}</td>
+                    <td>${sale.customer}</td>
+                    <td>${sale.items.map(item => item.name).join(', ')}</td>
+                    <td>$${sale.total.toFixed(2)}</td>
+                    <td><span class="payment-badge ${paymentClass}">${sale.payment}</span></td>
+                    <td><span class="badge ${statusClass}">${sale.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary btn-action" onclick="viewSaleDetails(${sale.id})">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger btn-action" onclick="deleteSale(${sale.id})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `;
+                salesTbody.appendChild(row);
+            });
+        }
+        
+        // Load customers into table
+        function loadCustomers() {
+            const tbody = document.querySelector('#customersTable tbody');
+            tbody.innerHTML = '';
+            
+            shopData.customers.forEach(customer => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${customer.id}</td>
+                    <td>${customer.name}</td>
+                    <td>${customer.email}</td>
+                    <td>${customer.phone}</td>
+                    <td>$${customer.totalSpent.toFixed(2)}</td>
+                    <td>${customer.lastPurchase}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary btn-action" onclick="viewCustomerDetails(${customer.id})">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger btn-action" onclick="deleteCustomer(${customer.id})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Populate customer select for sales
+            const customerSelect = document.getElementById('customerSelect');
+            customerSelect.innerHTML = '<option value="">Walk-in Customer</option>';
+            
+            shopData.customers.forEach(customer => {
+                const option = document.createElement('option');
+                option.value = customer.id;
+                option.textContent = `${customer.name} (${customer.email})`;
+                customerSelect.appendChild(option);
+            });
+            
+            // Update customer stats
+            updateCustomerStats();
+        }
+        
+        // Update category statistics
+        function updateCategoryStats() {
+            const categoryStats = document.getElementById('categoryStats');
+            categoryStats.innerHTML = '';
+            
+            // Count products by category
+            const counts = {};
+            shopData.products.forEach(product => {
+                counts[product.category] = (counts[product.category] || 0) + 1;
+            });
+            
+            // Create badges for each category
+            const colors = ['primary', 'success', 'warning', 'info', 'secondary', 'danger'];
+            let colorIndex = 0;
+            
+            for (const category in counts) {
+                const badge = document.createElement('span');
+                badge.className = `badge bg-${colors[colorIndex % colors.length]} me-2 mb-2 p-2`;
+                badge.textContent = `${category} (${counts[category]})`;
+                categoryStats.appendChild(badge);
+                colorIndex++;
+            }
+        }
+        
+        // Update inventory statistics
+        function updateInventoryStats() {
+            let totalItems = 0;
+            let inStock = 0;
+            let lowStock = 0;
+            let outOfStock = 0;
+            
+            shopData.products.forEach(product => {
+                totalItems += product.stock;
+                if (product.stock > 10) {
+                    inStock++;
+                } else if (product.stock > 0) {
+                    lowStock++;
+                } else {
+                    outOfStock++;
+                }
+            });
+            
+            document.getElementById('total-items').textContent = totalItems;
+            document.getElementById('in-stock').textContent = inStock;
+            document.getElementById('low-stock').textContent = lowStock;
+            document.getElementById('out-of-stock').textContent = outOfStock;
+        }
+        
+        // Update today's sales summary
+        function updateTodaysSalesSummary() {
+            const today = new Date().toISOString().split('T')[0];
+            const todaysSales = shopData.sales.filter(sale => sale.date === today);
+            
+            const totalSales = todaysSales.reduce((sum, sale) => sum + sale.total, 0);
+            const transactions = todaysSales.length;
+            const avgSale = transactions > 0 ? totalSales / transactions : 0;
+            const itemsSold = todaysSales.reduce((sum, sale) => {
+                return sum + sale.items.reduce((itemSum, item) => itemSum + item.quantity, 0);
+            }, 0);
+            
+            // Get top selling products
+            const productSales = {};
+            todaysSales.forEach(sale => {
+                sale.items.forEach(item => {
+                    productSales[item.name] = (productSales[item.name] || 0) + item.quantity;
+                });
+            });
+            
+            // Sort by quantity sold
+            const topProducts = Object.entries(productSales)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3);
+            
+            // Update DOM elements
+            document.getElementById('today-total-sales').textContent = `$${totalSales.toFixed(2)}`;
+            document.getElementById('today-transactions').textContent = transactions;
+            document.getElementById('today-avg-sale').textContent = `$${avgSale.toFixed(2)}`;
+            document.getElementById('today-items-sold').textContent = itemsSold;
+            
+            // Update top products list
+            const topProductsList = document.getElementById('topProductsList');
+            topProductsList.innerHTML = '';
+            
+            topProducts.forEach(([product, quantity]) => {
+                const li = document.createElement('li');
+                li.className = 'list-group-item d-flex justify-content-between px-0';
+                li.innerHTML = `
+                    <span>${product}</span>
+                    <span class="badge bg-primary rounded-pill">${quantity}</span>
+                `;
+                topProductsList.appendChild(li);
+            });
+            
+            // Update dashboard stats
+            document.getElementById('today-sales').textContent = `$${totalSales.toFixed(2)}`;
+            document.getElementById('sales-change').textContent = transactions > 0 ? '12.5%' : '0%';
+            document.getElementById('total-revenue').textContent = `$${totalSales.toFixed(2)}`;
+        }
+        
+        // Update customer statistics
+        function updateCustomerStats() {
+            const today = new Date().toISOString().split('T')[0];
+            const thisMonth = new Date().getMonth();
+            
+            const newThisMonth = shopData.customers.filter(customer => {
+                const joinDate = new Date(customer.joinDate);
+                return joinDate.getMonth() === thisMonth;
+            }).length;
+            
+            // Get top customers by total spent
+            const topCustomers = [...shopData.customers]
+                .sort((a, b) => b.totalSpent - a.totalSpent)
+                .slice(0, 3);
+            
+            // Update DOM elements
+            document.getElementById('customer-count').textContent = shopData.customers.length;
+            document.getElementById('new-this-month').textContent = newThisMonth;
+            document.getElementById('active-customers').textContent = shopData.customers.length;
+            document.getElementById('total-customers').textContent = shopData.customers.length;
+            
+            // Update top customers list
+            const topCustomersList = document.getElementById('topCustomersList');
+            topCustomersList.innerHTML = '';
+            
+            topCustomers.forEach(customer => {
+                const li = document.createElement('li');
+                li.className = 'list-group-item d-flex justify-content-between px-0';
+                li.innerHTML = `
+                    <span>${customer.name}</span>
+                    <span class="badge bg-primary rounded-pill">$${customer.totalSpent.toFixed(2)}</span>
+                `;
+                topCustomersList.appendChild(li);
+            });
+        }
+        
+        // Update dashboard statistics
+        function updateStats() {
+            // Update product count
+            document.getElementById('total-products').textContent = shopData.products.length;
+            
+            // Update cart total
+            updateCartTotal();
+            
+            // Update customer count
+            document.getElementById('total-customers').textContent = shopData.customers.length;
+            
+            // Update revenue
+            const totalRevenue = shopData.sales.reduce((sum, sale) => sum + sale.total, 0);
+            document.getElementById('total-revenue').textContent = `$${totalRevenue.toFixed(2)}`;
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Sidebar navigation
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all items
+                    document.querySelectorAll('.sidebar-item').forEach(el => {
+                        el.classList.remove('active');
+                    });
+                    
+                    // Add active class to clicked item
+                    this.classList.add('active');
+                    
+                    // Show the corresponding page
+                    const page = this.getAttribute('data-page');
+                    showPage(page);
+                    
+                    // Update data for the page
+                    if (page === 'dashboard') {
+                        updateTodaysSalesSummary();
+                    } else if (page === 'products') {
+                        updateCategoryStats();
+                    } else if (page === 'inventory') {
+                        updateInventoryStats();
+                    } else if (page === 'sales') {
+                        updateTodaysSalesSummary();
+                    } else if (page === 'customers') {
+                        updateCustomerStats();
+                    }
+                });
+            });
+            
+            // Product form submission
+            document.getElementById('productForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addProduct();
+            });
+            
+            // Clear form button
+            document.getElementById('clearForm').addEventListener('click', function() {
+                document.getElementById('productForm').reset();
+            });
+            
+            // Product search
+            document.getElementById('productSearch').addEventListener('input', function() {
+                searchProducts(this.value);
+            });
+            
+            document.getElementById('searchButton').addEventListener('click', function() {
+                searchProducts(document.getElementById('productSearch').value);
+            });
+            
+            // Add to cart button
+            document.getElementById('addToCart').addEventListener('click', addToCart);
+            
+            // Clear cart button
+            document.getElementById('clearCart').addEventListener('click', clearCart);
+            
+            // Process sale button
+            document.getElementById('processSale').addEventListener('click', processSale);
+            
+            // Save stock button
+            document.getElementById('saveStockBtn').addEventListener('click', saveStock);
+            
+            // Customer form submission
+            document.getElementById('customerForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addCustomer();
+            });
+            
+            // Clear customer form button
+            document.getElementById('clearCustomerForm').addEventListener('click', function() {
+                document.getElementById('customerForm').reset();
+            });
+            
+            // Customer search
+            document.getElementById('customerSearch').addEventListener('input', function() {
+                searchCustomers(this.value);
+            });
+            
+            document.getElementById('searchCustomerButton').addEventListener('click', function() {
+                searchCustomers(document.getElementById('customerSearch').value);
+            });
+            
+            // Filter sales button
+            document.getElementById('filterSalesButton').addEventListener('click', function() {
+                filterSalesByDate();
+            });
+            
+            // Generate report button
+            document.getElementById('generateReport').addEventListener('click', generateReport);
+            
+            // Export report button
+            document.getElementById('exportReport').addEventListener('click', exportReport);
+            
+            // Report period change
+            document.getElementById('reportPeriod').addEventListener('change', function() {
+                const customDateRange = document.getElementById('customDateRange');
+                if (this.value === 'custom') {
+                    customDateRange.classList.remove('d-none');
+                } else {
+                    customDateRange.classList.add('d-none');
+                }
+            });
+            
+            // Shop settings form
+            document.getElementById('shopSettingsForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveShopSettings();
+            });
+            
+            // Tax settings form
+            document.getElementById('taxSettingsForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveTaxSettings();
+            });
+            
+            // Print receipt button
+            document.getElementById('printReceiptBtn').addEventListener('click', printReceipt);
+        }
+        
+        // Show page based on selection
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.add('d-none');
+            });
+            
+            // Show selected page
+            document.getElementById(`${pageName}-page`).classList.remove('d-none');
+        }
+        
+        // Add new product
+        function addProduct() {
+            const name = document.getElementById('productName').value;
+            const category = document.getElementById('productCategory').value;
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const stock = parseInt(document.getElementById('productStock').value);
+            const description = document.getElementById('productDescription').value;
+            const image = document.getElementById('productImage').value || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=150';
+            
+            if (!name || !category || !price || !stock) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+            
+            // Generate new ID
+            const newId = shopData.products.length > 0 ? 
+                Math.max(...shopData.products.map(p => p.id)) + 1 : 1;
+            
+            // Create new product object
+            const newProduct = {
+                id: newId,
+                name,
+                category,
+                price,
+                stock,
+                description,
+                image
+            };
+            
+            // Add to products array
+            shopData.products.push(newProduct);
+            
+            // Reload tables
+            loadProducts();
+            updateInventoryStats();
+            updateStats();
+            
+            // Reset form
+            document.getElementById('productForm').reset();
+            
+            // Show success message
+            showNotification('Product added successfully!', 'success');
+        }
+        
+        // Edit product
+        function editProduct(id) {
+            const product = shopData.products.find(p => p.id === id);
+            if (!product) {
+                alert('Product not found!');
+                return;
+            }
+            
+            // Fill form with product data
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productCategory').value = product.category;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productStock').value = product.stock;
+            document.getElementById('productDescription').value = product.description;
+            document.getElementById('productImage').value = product.image;
+            
+            // Change form button to update
+            const form = document.getElementById('productForm');
+            const submitButton = form.querySelector('button[type="submit"]');
+            submitButton.textContent = 'Update Product';
+            submitButton.classList.remove('btn-primary');
+            submitButton.classList.add('btn-warning');
+            
+            // Change form action to update
+            form.onsubmit = function(e) {
+                e.preventDefault();
+                updateProduct(id);
+            };
+            
+            // Show products page
+            showPage('products');
+            
+            // Scroll to form
+            document.getElementById('productForm').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Update product
+        function updateProduct(id) {
+            const productIndex = shopData.products.findIndex(p => p.id === id);
+            if (productIndex === -1) {
+                alert('Product not found!');
+                return;
+            }
+            
+            const name = document.getElementById('productName').value;
+            const category = document.getElementById('productCategory').value;
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const stock = parseInt(document.getElementById('productStock').value);
+            const description = document.getElementById('productDescription').value;
+            const image = document.getElementById('productImage').value;
+            
+            // Update product
+            shopData.products[productIndex] = {
+                id,
+                name,
+                category,
+                price,
+                stock,
+                description,
+                image: image || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=150'
+            };
+            
+            // Reload tables
+            loadProducts();
+            updateInventoryStats();
+            
+            // Reset form
+            document.getElementById('productForm').reset();
+            
+            // Reset form button
+            const form = document.getElementById('productForm');
+            const submitButton = form.querySelector('button[type="submit"]');
+            submitButton.textContent = 'Add Product';
+            submitButton.classList.remove('btn-warning');
+            submitButton.classList.add('btn-primary');
+            
+            // Reset form action
+            form.onsubmit = function(e) {
+                e.preventDefault();
+                addProduct();
+            };
+            
+            // Show success message
+            showNotification('Product updated successfully!', 'success');
+        }
+        
+        // Delete product
+        function deleteProduct(id) {
+            if (confirm('Are you sure you want to delete this product? This action cannot be undone.')) {
+                // Check if product is in any sales
+                const productInSales = shopData.sales.some(sale => 
+                    sale.items.some(item => item.id === id)
+                );
+                
+                if (productInSales) {
+                    alert('Cannot delete product because it appears in sales records. You can set stock to 0 instead.');
+                    return;
+                }
+                
+                // Remove from products array
+                shopData.products = shopData.products.filter(p => p.id !== id);
+                
+                // Reload tables
+                loadProducts();
+                updateInventoryStats();
+                updateStats();
+                
+                showNotification('Product deleted successfully!', 'success');
+            }
+        }
+        
+        // Search products
+        function searchProducts(query) {
+            const rows = document.querySelectorAll('#productsTable tbody tr');
+            const searchTerm = query.toLowerCase();
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+        
+        // Add product to cart
+        function addToCart() {
+            const productId = parseInt(document.getElementById('productSelect').value);
+            const quantity = parseInt(document.getElementById('quantity').value);
+            
+            if (!productId || quantity < 1) {
+                showNotification('Please select a product and enter a valid quantity.', 'warning');
+                return;
+            }
+            
+            // Find the product
+            const product = shopData.products.find(p => p.id === productId);
+            
+            if (!product) {
+                showNotification('Product not found!', 'error');
+                return;
+            }
+            
+            // Check stock
+            if (product.stock < quantity) {
+                showNotification(`Only ${product.stock} units available in stock.`, 'warning');
+                return;
+            }
+            
+            // Check if product is already in cart
+            const existingItemIndex = cart.findIndex(item => item.id === productId);
+            
+            if (existingItemIndex !== -1) {
+                // Update quantity
+                const newQuantity = cart[existingItemIndex].quantity + quantity;
+                if (product.stock < newQuantity) {
+                    showNotification(`Cannot add more. Only ${product.stock} units available in stock.`, 'warning');
+                    return;
+                }
+                cart[existingItemIndex].quantity = newQuantity;
+            } else {
+                // Add new item
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: quantity
+                });
+            }
+            
+            // Update cart display
+            updateCartDisplay();
+            
+            // Clear selection
+            document.getElementById('quantity').value = 1;
+            
+            showNotification('Product added to cart!', 'success');
+        }
+        
+        // Update cart display
+        function updateCartDisplay() {
+            const tbody = document.querySelector('#cartTable tbody');
+            tbody.innerHTML = '';
+            
+            cart.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>$${item.price.toFixed(2)}</td>
+                    <td>${item.quantity}</td>
+                    <td>$${(item.price * item.quantity).toFixed(2)}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-danger" onclick="removeFromCart(${item.id})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            updateCartTotal();
+        }
+        
+        // Remove item from cart
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartDisplay();
+            showNotification('Item removed from cart.', 'info');
+        }
+        
+        // Update cart total
+        function updateCartTotal() {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('cartTotal').textContent = `$${total.toFixed(2)}`;
+        }
+        
+        // Clear cart
+        function clearCart() {
+            if (cart.length === 0) {
+                showNotification('Cart is already empty.', 'info');
+                return;
+            }
+            
+            if (confirm('Clear all items from cart?')) {
+                cart = [];
+                updateCartDisplay();
+                showNotification('Cart cleared.', 'info');
+            }
+        }
+        
+        // Process sale
+        function processSale() {
+            if (cart.length === 0) {
+                showNotification('Cart is empty. Add products to cart before processing sale.', 'warning');
+                return;
+            }
+            
+            // Calculate total
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Generate sale ID
+            const saleId = shopData.sales.length > 0 ? 
+                Math.max(...shopData.sales.map(s => s.id)) + 1 : 1001;
+            
+            // Get customer
+            const customerSelect = document.getElementById('customerSelect');
+            const customerId = parseInt(customerSelect.value);
+            let customerName = 'Walk-in Customer';
+            let customer = null;
+            
+            if (customerId) {
+                customer = shopData.customers.find(c => c.id === customerId);
+                if (customer) {
+                    customerName = customer.name;
+                }
+            }
+            
+            // Get date
+            const date = document.getElementById('saleDate').value || new Date().toISOString().split('T')[0];
+            
+            // Get payment method and status
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const status = document.getElementById('saleStatus').value;
+            
+            // Create sale object
+            const sale = {
+                id: saleId,
+                date: date,
+                customer: customerName,
+                customerId: customerId || null,
+                items: cart.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: item.quantity
+                })),
+                total: total,
+                payment: paymentMethod,
+                status: status
+            };
+            
+            // Add to sales array
+            shopData.sales.unshift(sale);
+            
+            // Update customer total spent if applicable
+            if (customer) {
+                customer.totalSpent += total;
+                customer.lastPurchase = date;
+            }
+            
+            // Update product stock
+            cart.forEach(cartItem => {
+                const product = shopData.products.find(p => p.id === cartItem.id);
+                if (product) {
+                    product.stock -= cartItem.quantity;
+                }
+            });
+            
+            // Clear cart
+            cart = [];
+            updateCartDisplay();
+            
+            // Reload data
+            loadProducts();
+            loadSales();
+            loadCustomers();
+            updateInventoryStats();
+            updateTodaysSalesSummary();
+            updateStats();
+            
+            // Show success message with receipt
+            const receiptContent = generateReceiptContent(sale);
+            document.getElementById('saleDetailsContent').innerHTML = receiptContent;
+            
+            const modal = new bootstrap.Modal(document.getElementById('saleDetailsModal'));
+            modal.show();
+            
+            showNotification(`Sale processed successfully! Sale ID: #${saleId}`, 'success');
+        }
+        
+        // Generate receipt content
+        function generateReceiptContent(sale) {
+            const today = new Date();
+            const timeString = today.toLocaleTimeString();
+            
+            return `
+                <div class="text-center mb-4">
+                    <h4>${shopData.settings.shopName}</h4>
+                    <p class="mb-1">${shopData.settings.shopAddress}</p>
+                    <p class="mb-1">${shopData.settings.shopPhone}</p>
+                    <p class="mb-3">${shopData.settings.shopEmail}</p>
+                    <hr>
+                    <p class="mb-1"><strong>RECEIPT</strong></p>
+                    <p class="mb-1">Sale ID: #${sale.id}</p>
+                    <p class="mb-1">Date: ${sale.date} ${timeString}</p>
+                    <p class="mb-3">Customer: ${sale.customer}</p>
+                </div>
+                
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-end">Price</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${sale.items.map(item => `
+                            <tr>
+                                <td>${item.name}</td>
+                                <td class="text-center">${item.quantity}</td>
+                                <td class="text-end">$${item.price.toFixed(2)}</td>
+                                <td class="text-end">$${(item.price * item.quantity).toFixed(2)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
+                            <td class="text-end">$${sale.total.toFixed(2)}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Tax (${shopData.settings.taxRate}%):</strong></td>
+                            <td class="text-end">$${(sale.total * shopData.settings.taxRate / 100).toFixed(2)}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                            <td class="text-end"><strong>$${(sale.total * (1 + shopData.settings.taxRate / 100)).toFixed(2)}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+                
+                <div class="mt-4">
+                    <p class="mb-1"><strong>Payment Method:</strong> ${sale.payment}</p>
+                    <p class="mb-1"><strong>Status:</strong> <span class="badge ${sale.status === 'Completed' ? 'bg-success' : 'bg-warning'}">${sale.status}</span></p>
+                </div>
+                
+                <hr>
+                <div class="text-center mt-4">
+                    <p class="mb-0">Thank you for your purchase!</p>
+                    <p class="mb-0">Please keep this receipt for your records</p>
+                </div>
+            `;
+        }
+        
+        // Print receipt
+        function printReceipt() {
+            const printContent = document.getElementById('saleDetailsContent').innerHTML;
+            const originalContent = document.body.innerHTML;
+            
+            document.body.innerHTML = `
+                <html>
+                    <head>
+                        <title>Receipt - Sale</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; }
+                            table { width: 100%; border-collapse: collapse; }
+                            th, td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }
+                            .text-center { text-align: center; }
+                            .text-end { text-align: right; }
+                            hr { border: 0; border-top: 1px solid #000; margin: 20px 0; }
+                        </style>
+                    </head>
+                    <body>
+                        ${printContent}
+                    </body>
+                </html>
+            `;
+            
+            window.print();
+            document.body.innerHTML = originalContent;
+            location.reload();
+        }
+        
+        // View sale details
+        function viewSaleDetails(saleId) {
+            const sale = shopData.sales.find(s => s.id === saleId);
+            if (!sale) {
+                showNotification('Sale not found!', 'error');
+                return;
+            }
+            
+            const receiptContent = generateReceiptContent(sale);
+            document.getElementById('saleDetailsContent').innerHTML = receiptContent;
+            
+            const modal = new bootstrap.Modal(document.getElementById('saleDetailsModal'));
+            modal.show();
+        }
+        
+        // Delete sale
+        function deleteSale(saleId) {
+            if (confirm('Are you sure you want to delete this sale record? This action cannot be undone.')) {
+                // Find sale
+                const saleIndex = shopData.sales.findIndex(s => s.id === saleId);
+                if (saleIndex === -1) {
+                    showNotification('Sale not found!', 'error');
+                    return;
+                }
+                
+                const sale = shopData.sales[saleIndex];
+                
+                // Restore product stock
+                sale.items.forEach(item => {
+                    const product = shopData.products.find(p => p.id === item.id);
+                    if (product) {
+                        product.stock += item.quantity;
+                    }
+                });
+                
+                // Update customer total spent if applicable
+                if (sale.customerId) {
+                    const customer = shopData.customers.find(c => c.id === sale.customerId);
+                    if (customer) {
+                        customer.totalSpent -= sale.total;
+                    }
+                }
+                
+                // Remove sale
+                shopData.sales.splice(saleIndex, 1);
+                
+                // Reload data
+                loadProducts();
+                loadSales();
+                loadCustomers();
+                updateInventoryStats();
+                updateTodaysSalesSummary();
+                updateStats();
+                
+                showNotification('Sale record deleted successfully!', 'success');
+            }
+        }
+        
+        // Adjust stock
+        function adjustStock(productId) {
+            // Open the add stock modal and select the product
+            document.getElementById('stockProduct').value = productId;
+            const modal = new bootstrap.Modal(document.getElementById('addStockModal'));
+            modal.show();
+        }
+        
+        // Save stock adjustment
+        function saveStock() {
+            const productId = parseInt(document.getElementById('stockProduct').value);
+            const quantity = parseInt(document.getElementById('stockQuantity').value);
+            const reason = document.getElementById('stockReason').value;
+            
+            if (!productId || quantity < 1) {
+                showNotification('Please select a product and enter a valid quantity.', 'warning');
+                return;
+            }
+            
+            // Find the product
+            const product = shopData.products.find(p => p.id === productId);
+            
+            if (!product) {
+                showNotification('Product not found!', 'error');
+                return;
+            }
+            
+            // Update stock
+            product.stock += quantity;
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addStockModal'));
+            modal.hide();
+            
+            // Reload data
+            loadProducts();
+            updateInventoryStats();
+            
+            showNotification(`${quantity} units added to ${product.name}. New stock level: ${product.stock}`, 'success');
+        }
+        
+        // Add new customer
+        function addCustomer() {
+            const name = document.getElementById('customerName').value;
+            const email = document.getElementById('customerEmail').value;
+            const phone = document.getElementById('customerPhone').value;
+            const address = document.getElementById('customerAddress').value;
+            
+            if (!name || !email) {
+                showNotification('Please fill in name and email fields.', 'warning');
+                return;
+            }
+            
+            // Check if email already exists
+            const emailExists = shopData.customers.some(customer => customer.email === email);
+            if (emailExists) {
+                showNotification('Customer with this email already exists.', 'warning');
+                return;
+            }
+            
+            // Generate new ID
+            const newId = shopData.customers.length > 0 ? 
+                Math.max(...shopData.customers.map(c => c.id)) + 1 : 1;
+            
+            // Create new customer object
+            const newCustomer = {
+                id: newId,
+                name,
+                email,
+                phone: phone || '',
+                address: address || '',
+                totalSpent: 0,
+                lastPurchase: null,
+                joinDate: new Date().toISOString().split('T')[0]
+            };
+            
+            // Add to customers array
+            shopData.customers.push(newCustomer);
+            
+            // Reload tables
+            loadCustomers();
+            updateStats();
+            
+            // Reset form
+            document.getElementById('customerForm').reset();
+            
+            showNotification('Customer added successfully!', 'success');
+        }
+        
+        // View customer details
+        function viewCustomerDetails(customerId) {
+            const customer = shopData.customers.find(c => c.id === customerId);
+            if (!customer) {
+                showNotification('Customer not found!', 'error');
+                return;
+            }
+            
+            // Get customer's purchase history
+            const customerSales = shopData.sales.filter(sale => sale.customerId === customerId);
+            
+            let details = `
+                <div class="mb-4">
+                    <h5>${customer.name}</h5>
+                    <p class="mb-1"><strong>Email:</strong> ${customer.email}</p>
+                    <p class="mb-1"><strong>Phone:</strong> ${customer.phone || 'Not provided'}</p>
+                    <p class="mb-1"><strong>Address:</strong> ${customer.address || 'Not provided'}</p>
+                    <p class="mb-1"><strong>Member Since:</strong> ${customer.joinDate}</p>
+                    <p class="mb-1"><strong>Total Spent:</strong> $${customer.totalSpent.toFixed(2)}</p>
+                    <p class="mb-1"><strong>Last Purchase:</strong> ${customer.lastPurchase || 'No purchases yet'}</p>
+                </div>
+            `;
+            
+            if (customerSales.length > 0) {
+                details += `
+                    <div class="mt-4">
+                        <h6>Purchase History (${customerSales.length} purchases)</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Sale ID</th>
+                                        <th>Date</th>
+                                        <th>Items</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${customerSales.map(sale => `
+                                        <tr>
+                                            <td>#${sale.id}</td>
+                                            <td>${sale.date}</td>
+                                            <td>${sale.items.map(item => item.name).join(', ')}</td>
+                                            <td>$${sale.total.toFixed(2)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            alert(details);
+        }
+        
+        // Delete customer
+        function deleteCustomer(customerId) {
+            // Check if customer has any sales
+            const customerSales = shopData.sales.filter(sale => sale.customerId === customerId);
+            
+            if (customerSales.length > 0) {
+                showNotification('Cannot delete customer with purchase history. You can archive the customer instead.', 'warning');
+                return;
+            }
+            
+            if (confirm('Are you sure you want to delete this customer? This action cannot be undone.')) {
+                // Remove from customers array
+                shopData.customers = shopData.customers.filter(c => c.id !== customerId);
+                
+                // Reload tables
+                loadCustomers();
+                updateStats();
+                
+                showNotification('Customer deleted successfully!', 'success');
+            }
+        }
+        
+        // Search customers
+        function searchCustomers(query) {
+            const rows = document.querySelectorAll('#customersTable tbody tr');
+            const searchTerm = query.toLowerCase();
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+        
+        // Filter sales by date
+        function filterSalesByDate() {
+            const filterDate = document.getElementById('salesDateFilter').value;
+            const rows = document.querySelectorAll('#salesTable tbody tr');
+            
+            rows.forEach(row => {
+                const dateCell = row.cells[1].textContent;
+                if (!filterDate || dateCell === filterDate) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+        
+        // Generate report
+        function generateReport() {
+            const reportType = document.getElementById('reportType').value;
+            const reportPeriod = document.getElementById('reportPeriod').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            let reportData = '';
+            let reportTitle = '';
+            
+            switch (reportType) {
+                case 'sales':
+                    reportTitle = 'Sales Report';
+                    reportData = generateSalesReport(reportPeriod, startDate, endDate);
+                    break;
+                case 'inventory':
+                    reportTitle = 'Inventory Report';
+                    reportData = generateInventoryReport();
+                    break;
+                case 'customer':
+                    reportTitle = 'Customer Report';
+                    reportData = generateCustomerReport();
+                    break;
+                case 'product':
+                    reportTitle = 'Product Performance Report';
+                    reportData = generateProductReport();
+                    break;
+            }
+            
+            const reportPreview = document.getElementById('reportPreview');
+            reportPreview.innerHTML = `
+                <div class="mb-4">
+                    <h5>${reportTitle}</h5>
+                    <p class="text-muted">Generated on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}</p>
+                </div>
+                ${reportData}
+            `;
+            
+            showNotification('Report generated successfully!', 'success');
+        }
+        
+        // Generate sales report
+        function generateSalesReport(period, startDate, endDate) {
+            let filteredSales = [...shopData.sales];
+            
+            // Filter by period
+            const today = new Date().toISOString().split('T')[0];
+            
+            if (period === 'today') {
+                filteredSales = filteredSales.filter(sale => sale.date === today);
+            } else if (period === 'week') {
+                const weekAgo = new Date();
+                weekAgo.setDate(weekAgo.getDate() - 7);
+                const weekAgoStr = weekAgo.toISOString().split('T')[0];
+                filteredSales = filteredSales.filter(sale => sale.date >= weekAgoStr);
+            } else if (period === 'month') {
+                const monthAgo = new Date();
+                monthAgo.setMonth(monthAgo.getMonth() - 1);
+                const monthAgoStr = monthAgo.toISOString().split('T')[0];
+                filteredSales = filteredSales.filter(sale => sale.date >= monthAgoStr);
+            } else if (period === 'custom' && startDate && endDate) {
+                filteredSales = filteredSales.filter(sale => sale.date >= startDate && sale.date <= endDate);
+            }
+            
+            // Calculate totals
+            const totalSales = filteredSales.length;
+            const totalRevenue = filteredSales.reduce((sum, sale) => sum + sale.total, 0);
+            const avgSale = totalSales > 0 ? totalRevenue / totalSales : 0;
+            
+            // Group by date
+            const salesByDate = {};
+            filteredSales.forEach(sale => {
+                if (!salesByDate[sale.date]) {
+                    salesByDate[sale.date] = {
+                        count: 0,
+                        revenue: 0
+                    };
+                }
+                salesByDate[sale.date].count++;
+                salesByDate[sale.date].revenue += sale.total;
+            });
+            
+            // Create report HTML
+            let reportHtml = `
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Total Sales</h6>
+                                <h3>${totalSales}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Total Revenue</h6>
+                                <h3>$${totalRevenue.toFixed(2)}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Average Sale</h6>
+                                <h3>$${avgSale.toFixed(2)}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Period</h6>
+                                <h3>${period}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Number of Sales</th>
+                                <th>Revenue</th>
+                                <th>Average Sale Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            for (const date in salesByDate) {
+                const dateData = salesByDate[date];
+                const avg = dateData.count > 0 ? dateData.revenue / dateData.count : 0;
+                
+                reportHtml += `
+                    <tr>
+                        <td>${date}</td>
+                        <td>${dateData.count}</td>
+                        <td>$${dateData.revenue.toFixed(2)}</td>
+                        <td>$${avg.toFixed(2)}</td>
+                    </tr>
+                `;
+            }
+            
+            reportHtml += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            return reportHtml;
+        }
+        
+        // Generate inventory report
+        function generateInventoryReport() {
+            let inStock = 0;
+            let lowStock = 0;
+            let outOfStock = 0;
+            let totalValue = 0;
+            
+            shopData.products.forEach(product => {
+                totalValue += product.price * product.stock;
+                if (product.stock > 10) {
+                    inStock++;
+                } else if (product.stock > 0) {
+                    lowStock++;
+                } else {
+                    outOfStock++;
+                }
+            });
+            
+            return `
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>In Stock</h6>
+                                <h3>${inStock}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Low Stock</h6>
+                                <h3>${lowStock}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Out of Stock</h6>
+                                <h3>${outOfStock}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Total Value</h6>
+                                <h3>$${totalValue.toFixed(2)}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Stock</th>
+                                <th>Price</th>
+                                <th>Value</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${shopData.products.map(product => {
+                                const value = product.price * product.stock;
+                                let status = '';
+                                if (product.stock > 10) {
+                                    status = '<span class="badge bg-success">In Stock</span>';
+                                } else if (product.stock > 0) {
+                                    status = '<span class="badge bg-warning">Low Stock</span>';
+                                } else {
+                                    status = '<span class="badge bg-danger">Out of Stock</span>';
+                                }
+                                
+                                return `
+                                    <tr>
+                                        <td>${product.name}</td>
+                                        <td>${product.category}</td>
+                                        <td>${product.stock}</td>
+                                        <td>$${product.price.toFixed(2)}</td>
+                                        <td>$${value.toFixed(2)}</td>
+                                        <td>${status}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+        
+        // Generate customer report
+        function generateCustomerReport() {
+            return `
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Total Customers</h6>
+                                <h3>${shopData.customers.length}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Active Customers</h6>
+                                <h3>${shopData.customers.filter(c => c.totalSpent > 0).length}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Total Revenue</h6>
+                                <h3>$${shopData.customers.reduce((sum, c) => sum + c.totalSpent, 0).toFixed(2)}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Avg. Customer Value</h6>
+                                <h3>$${shopData.customers.length > 0 ? (shopData.customers.reduce((sum, c) => sum + c.totalSpent, 0) / shopData.customers.length).toFixed(2) : '0.00'}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Email</th>
+                                <th>Join Date</th>
+                                <th>Last Purchase</th>
+                                <th>Total Spent</th>
+                                <th>Purchase Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${shopData.customers.map(customer => {
+                                const purchaseCount = shopData.sales.filter(sale => sale.customerId === customer.id).length;
+                                return `
+                                    <tr>
+                                        <td>${customer.name}</td>
+                                        <td>${customer.email}</td>
+                                        <td>${customer.joinDate}</td>
+                                        <td>${customer.lastPurchase || 'No purchases'}</td>
+                                        <td>$${customer.totalSpent.toFixed(2)}</td>
+                                        <td>${purchaseCount}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+        
+        // Generate product report
+        function generateProductReport() {
+            // Calculate product performance
+            const productPerformance = {};
+            
+            shopData.sales.forEach(sale => {
+                sale.items.forEach(item => {
+                    if (!productPerformance[item.id]) {
+                        const product = shopData.products.find(p => p.id === item.id);
+                        productPerformance[item.id] = {
+                            name: product ? product.name : item.name,
+                            category: product ? product.category : 'Unknown',
+                            quantitySold: 0,
+                            revenue: 0
+                        };
+                    }
+                    productPerformance[item.id].quantitySold += item.quantity;
+                    productPerformance[item.id].revenue += item.price * item.quantity;
+                });
+            });
+            
+            // Convert to array and sort by revenue
+            const productArray = Object.values(productPerformance).sort((a, b) => b.revenue - a.revenue);
+            
+            return `
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Products Tracked</h6>
+                                <h3>${productArray.length}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Total Revenue</h6>
+                                <h3>$${productArray.reduce((sum, p) => sum + p.revenue, 0).toFixed(2)}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Total Units Sold</h6>
+                                <h3>${productArray.reduce((sum, p) => sum + p.quantitySold, 0)}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Avg. Price/Unit</h6>
+                                <h3>$${productArray.length > 0 ? (productArray.reduce((sum, p) => sum + p.revenue, 0) / productArray.reduce((sum, p) => sum + p.quantitySold, 0)).toFixed(2) : '0.00'}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Units Sold</th>
+                                <th>Revenue</th>
+                                <th>Avg. Price/Unit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${productArray.map(product => {
+                                const avgPrice = product.quantitySold > 0 ? product.revenue / product.quantitySold : 0;
+                                return `
+                                    <tr>
+                                        <td>${product.name}</td>
+                                        <td>${product.category}</td>
+                                        <td>${product.quantitySold}</td>
+                                        <td>$${product.revenue.toFixed(2)}</td>
+                                        <td>$${avgPrice.toFixed(2)}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+        
+        // Export report as CSV
+        function exportReport() {
+            const reportType = document.getElementById('reportType').value;
+            let csvContent = '';
+            
+            switch (reportType) {
+                case 'sales':
+                    csvContent = exportSalesReport();
+                    break;
+                case 'inventory':
+                    csvContent = exportInventoryReport();
+                    break;
+                case 'customer':
+                    csvContent = exportCustomerReport();
+                    break;
+                case 'product':
+                    csvContent = exportProductReport();
+                    break;
+            }
+            
+            // Create download link
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${reportType}_report_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showNotification('Report exported successfully!', 'success');
+        }
+        
+        // Export sales report as CSV
+        function exportSalesReport() {
+            let csv = 'Date,Sale ID,Customer,Items,Total,Payment Method,Status\n';
+            
+            shopData.sales.forEach(sale => {
+                const items = sale.items.map(item => `${item.name} (x${item.quantity})`).join('; ');
+                csv += `${sale.date},#${sale.id},${sale.customer},"${items}",${sale.total},${sale.payment},${sale.status}\n`;
+            });
+            
+            return csv;
+        }
+        
+        // Export inventory report as CSV
+        function exportInventoryReport() {
+            let csv = 'Product ID,Product Name,Category,Price,Stock,Status,Value\n';
+            
+            shopData.products.forEach(product => {
+                const value = product.price * product.stock;
+                let status = '';
+                if (product.stock > 10) {
+                    status = 'In Stock';
+                } else if (product.stock > 0) {
+                    status = 'Low Stock';
+                } else {
+                    status = 'Out of Stock';
+                }
+                
+                csv += `${product.id},${product.name},${product.category},${product.price},${product.stock},${status},${value}\n`;
+            });
+            
+            return csv;
+        }
+        
+        // Export customer report as CSV
+        function exportCustomerReport() {
+            let csv = 'Customer ID,Name,Email,Phone,Address,Join Date,Last Purchase,Total Spent,Purchase Count\n';
+            
+            shopData.customers.forEach(customer => {
+                const purchaseCount = shopData.sales.filter(sale => sale.customerId === customer.id).length;
+                csv += `${customer.id},${customer.name},${customer.email},${customer.phone || ''},${customer.address || ''},${customer.joinDate},${customer.lastPurchase || ''},${customer.totalSpent},${purchaseCount}\n`;
+            });
+            
+            return csv;
+        }
+        
+        // Export product report as CSV
+        function exportProductReport() {
+            // Calculate product performance
+            const productPerformance = {};
+            
+            shopData.sales.forEach(sale => {
+                sale.items.forEach(item => {
+                    if (!productPerformance[item.id]) {
+                        const product = shopData.products.find(p => p.id === item.id);
+                        productPerformance[item.id] = {
+                            id: item.id,
+                            name: product ? product.name : item.name,
+                            category: product ? product.category : 'Unknown',
+                            quantitySold: 0,
+                            revenue: 0
+                        };
+                    }
+                    productPerformance[item.id].quantitySold += item.quantity;
+                    productPerformance[item.id].revenue += item.price * item.quantity;
+                });
+            });
+            
+            let csv = 'Product ID,Product Name,Category,Units Sold,Revenue,Avg Price Per Unit\n';
+            
+            Object.values(productPerformance).forEach(product => {
+                const avgPrice = product.quantitySold > 0 ? product.revenue / product.quantitySold : 0;
+                csv += `${product.id},${product.name},${product.category},${product.quantitySold},${product.revenue},${avgPrice}\n`;
+            });
+            
+            return csv;
+        }
+        
+        // Save shop settings
+        function saveShopSettings() {
+            shopData.settings.shopName = document.getElementById('shopName').value;
+            shopData.settings.shopAddress = document.getElementById('shopAddress').value;
+            shopData.settings.shopPhone = document.getElementById('shopPhone').value;
+            shopData.settings.shopEmail = document.getElementById('shopEmail').value;
+            
+            // Update admin display
+            document.getElementById('admin-name').textContent = `${shopData.settings.shopName} Manager`;
+            
+            showNotification('Shop settings saved successfully!', 'success');
+        }
+        
+        // Save tax settings
+        function saveTaxSettings() {
+            shopData.settings.taxRate = parseFloat(document.getElementById('taxRate').value);
+            shopData.settings.currency = document.getElementById('currency').value;
+            shopData.settings.timezone = document.getElementById('timezone').value;
+            
+            showNotification('Tax and currency settings saved successfully!', 'success');
+        }
+        
+        // Show notification
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            // Add to body
+            document.body.appendChild(notification);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
